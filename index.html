@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendStore | Modern Shopping</title>
+    <style>
+        /* CSS STYLES */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 5%; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-size: 24px; font-weight: bold; color: #333; }
+        .nav-links a { text-decoration: none; margin-left: 20px; color: #555; font-weight: 500; }
+        
+        .hero {
+            height: 40vh; background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+            url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; color: white;
+        }
+
+        .container { padding: 50px 5%; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
+        .product-card { border: 1px solid #eee; border-radius: 10px; overflow: hidden; transition: 0.3s; cursor: pointer; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .product-image { width: 100%; height: 250px; object-fit: cover; }
+        .product-info { padding: 15px; text-align: center; }
+        .price { color: #ff4757; font-weight: bold; font-size: 1.2rem; }
+        .add-btn { width: 100%; padding: 10px; border: none; background: #2f3542; color: white; cursor: pointer; border-radius: 5px; margin-top: 10px;}
+
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); }
+        .modal-content { background: #fff; margin: 5% auto; padding: 20px; width: 80%; max-width: 700px; border-radius: 15px; position: relative; animation: zoomIn 0.3s; }
+        .modal-body { display: flex; gap: 20px; align-items: center; }
+        .modal-body img { width: 50%; border-radius: 10px; }
+        .close-modal { position: absolute; right: 20px; top: 10px; font-size: 30px; cursor: pointer; }
+        @keyframes zoomIn { from {transform: scale(0.9);} to {transform: scale(1);} }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">TrendStore</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="checkout.html">Cart (0)</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>New Summer Collection</h1>
+        <div style="margin-top: 20px; width: 100%; text-align: center;">
+            <input type="text" id="productSearch" placeholder="Search products..." style="width: 50%; padding: 12px; border-radius: 25px; border: none;">
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="product-grid" id="productGrid">
+            <div class="product-card">
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" class="product-image">
+                <div class="product-info">
+                    <h3>Classic Watch</h3>
+                    <p class="price">$120.00</p>
+                    <button class="add-btn">Add to Cart</button>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500" class="product-image">
+                <div class="product-info">
+                    <h3>Headphones</h3>
+                    <p class="price">$85.00</p>
+                    <button class="add-btn">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body">
+                <img id="modalImg" src="">
+                <div class="modal-text">
+                    <h2 id="modalTitle"></h2>
+                    <p id="modalPrice" class="price"></p>
+                    <p style="margin-top:15px; color: #666;">High-quality premium item. Limited edition stock available for the summer season.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CART LOGIC
+        let cart = JSON.parse(localStorage.getItem('cartData')) || [];
+        const updateCount = () => document.querySelector('.nav-links a:last-child').innerText = `Cart (${cart.length})`;
+        updateCount();
+
+        document.querySelectorAll('.add-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevents modal from opening when clicking button
+                const card = e.target.closest('.product-card');
+                cart.push({ name: card.querySelector('h3').innerText, price: parseFloat(card.querySelector('.price').innerText.replace('$','')) });
+                localStorage.setItem('cartData', JSON.stringify(cart));
+                updateCount();
+            });
+        });
+
+        // SEARCH LOGIC
+        document.getElementById('productSearch').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.product-card').forEach(card => {
+                const title = card.querySelector('h3').innerText.toLowerCase();
+                card.style.display = title.includes(term) ? "block" : "none";
+            });
+        });
+
+        // MODAL LOGIC
+        const modal = document.getElementById("productModal");
+        document.querySelectorAll('.product-card img').forEach(img => {
+            img.addEventListener('click', (e) => {
+                const card = e.target.closest('.product-card');
+                document.getElementById('modalTitle').innerText = card.querySelector('h3').innerText;
+                document.getElementById('modalPrice').innerText = card.querySelector('.price').innerText;
+                document.getElementById('modalImg').src = e.target.src;
+                modal.style.display = "block";
+            });
+        });
+        document.querySelector('.close-modal').onclick = () => modal.style.display = "none";
+    </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout | TrendStore</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f4; padding: 40px; color: #333; }
+        .box { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h2 { margin: 20px 0 10px; border-bottom: 2px solid #eee; padding-bottom: 5px; font-size: 1.2rem; }
+        
+        /* Item List */
+        .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .remove-btn { background: #ff4757; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; }
+
+        /* Form Elements */
+        textarea, select, input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-family: inherit; margin-top: 8px; box-sizing: border-box; }
+        
+        .card-details { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 15px; border: 1px solid #e0e0e0; display: none; }
+        .card-row { display: flex; gap: 10px; }
+        .payment-info { background: #e8f5e9; padding: 15px; border-radius: 5px; margin-top: 10px; display: none; font-size: 0.9rem; border-left: 4px solid #2ecc71; }
+
+        .total { font-size: 1.5rem; font-weight: bold; margin-top: 20px; color: #2f3542; display: flex; justify-content: space-between; }
+        .pay-btn { width: 100%; padding: 15px; background: #2ecc71; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; font-size: 1.1rem; font-weight: bold; }
+        
+        /* Print Styles - Only visible during printing */
+        @media print {
+            body * { visibility: hidden; }
+            #receipt-content, #receipt-content * { visibility: visible; }
+            #receipt-content { position: absolute; left: 0; top: 0; width: 100%; }
+            .remove-btn, .pay-btn, .back-link, select, textarea, input { display: none !important; }
+        }
+
+        #receipt-content { display: none; padding: 20px; border: 2px dashed #ccc; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <div id="main-ui">
+            <h2>1. Order Summary</h2>
+            <div id="list"></div>
+            <div class="total"><span>Total:</span><span id="totalPrice">$0.00</span></div>
+
+            <h2>2. Shipping Address</h2>
+            <textarea id="customerAddress" rows="2" placeholder="Enter Address..."></textarea>
+
+            <h2>3. Payment Method</h2>
+            <select id="paymentMethod" onchange="togglePaymentFields()">
+                <option value="cod">Cash on Delivery (COD)</option>
+                <option value="online">Online Payment</option>
+                <option value="installment">Installments</option>
+            </select>
+
+            <div id="cardSection" class="card-details">
+                <input type="text" id="cardNumber" placeholder="Card Number" maxlength="16">
+                <div class="card-row">
+                    <input type="text" placeholder="MM/YY" maxlength="5">
+                    <input type="password" placeholder="CVV" maxlength="3">
+                </div>
+            </div>
+
+            <button class="pay-btn" onclick="processOrder()">Place Order</button>
+            <a href="index.html" style="display:block; text-align:center; margin-top:15px; color:#666; text-decoration:none;">← Back to Shop</a>
+        </div>
+
+        <div id="receipt-content">
